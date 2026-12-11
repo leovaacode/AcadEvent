@@ -409,3 +409,60 @@ possibilidade de evolução futura.
 
 O módulo possui testes automatizados com Vitest e Supertest
 para verificar as permissões, validações e regras de negócio.
+
+## Upload de arquivos
+
+O AcadEvent permite adicionar imagens de divulgação
+aos eventos acadêmicos.
+
+### Tecnologias utilizadas
+
+- Multer: recebimento de arquivos multipart/form-data.
+- File-type: identificação do formato binário.
+- Uploadcare: armazenamento externo de imagens.
+- Prisma ORM: persistência da URL no PostgreSQL.
+
+### Funcionalidades
+
+- Upload de imagens.
+- Substituição de imagens existentes.
+- Remoção da associação entre imagem e evento.
+- Validação de formato e tamanho.
+- Controle de permissões.
+
+### Restrições
+
+- Formatos aceitos: JPEG, PNG e WebP.
+- Tamanho máximo: 3 MB.
+- Apenas administradores e organizadores responsáveis
+  podem gerenciar imagens dos eventos.
+- As credenciais são armazenadas em variáveis de ambiente.
+
+### Configuração
+
+Configure as seguintes variáveis no arquivo .env:
+
+- UPLOADCARE_PUBLIC_KEY
+- UPLOADCARE_SECRET_KEY
+- UPLOADCARE_CDN_BASE
+
+### Endpoints
+
+| Método | Endpoint                 | Descrição                   |
+| ------ | ------------------------ | --------------------------- |
+| POST   | /api/v1/events/:id/image | Enviar ou substituir imagem |
+| DELETE | /api/v1/events/:id/image | Remover imagem do evento    |
+
+O upload deve utilizar multipart/form-data,
+com o arquivo enviado no campo image.
+
+Os arquivos são armazenados externamente, evitando
+a dependência de armazenamento local do servidor.
+
+A remoção e a substituição atualizam a associação
+no banco de dados. A exclusão física de arquivos
+antigos do Uploadcare é uma melhoria futura.
+
+Os testes automatizados utilizam mocks da integração
+externa para evitar consumo desnecessário do serviço
+de armazenamento.

@@ -24,6 +24,13 @@ import {
   listEventsSchema,
 } from '../../schemas/event.schema.js';
 
+import {
+  uploadEventImageController,
+  removeEventImageController,
+} from '../../controllers/upload.controller.js';
+
+import { uploadSingleImage } from '../../middlewares/upload.middleware.js';
+
 const router = Router();
 
 router.get('/', validate(listEventsSchema, 'query'), listEventsController);
@@ -68,6 +75,23 @@ router.get(
   authorize('ADMIN', 'ORGANIZER'),
   validate(eventIdSchema, 'params'),
   participantsController,
+);
+
+router.post(
+  '/:id/image',
+  authenticate,
+  authorize('ADMIN', 'ORGANIZER'),
+  validate(eventIdSchema, 'params'),
+  uploadSingleImage,
+  uploadEventImageController,
+);
+
+router.delete(
+  '/:id/image',
+  authenticate,
+  authorize('ADMIN', 'ORGANIZER'),
+  validate(eventIdSchema, 'params'),
+  removeEventImageController,
 );
 
 export default router;
