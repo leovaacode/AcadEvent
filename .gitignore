@@ -1,0 +1,27 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Testes
+coverage/
+
+# Logs
+*.log
+logs/
+
+# Build
+dist/
+
+# Vercel
+.vercel/
+
+# Arquivos temporários
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
