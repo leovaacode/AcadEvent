@@ -19,7 +19,8 @@
     "db:check": "node scripts/check-database.js",
     "db:validate": "prisma validate",
     "db:format": "prisma format",
-    "db:seed": "node prisma/seed.js"
+    "db:seed": "node prisma/seed.js",
+    "test:concurrency": "node scripts/check-concurrency.js"
   },
   "keywords": [],
   "author": "",
