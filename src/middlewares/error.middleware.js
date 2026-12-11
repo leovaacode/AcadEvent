@@ -1,3 +1,5 @@
+import multer from 'multer';
+
 import { Prisma } from '@prisma/client';
 
 import { AppError } from '../errors/app.error.js';
@@ -49,6 +51,24 @@ export function errorHandler(error, req, res, next) {
         error: 'Conflito de operações simultâneas. Tente novamente.',
       });
     }
+  }
+
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({
+        error: 'A imagem deve possuir no máximo 3 MB',
+      });
+    }
+
+    return res.status(400).json({
+      error: 'Envio de arquivo inválido',
+    });
+  }
+
+  if (error.type === 'entity.too.large') {
+    return res.status(413).json({
+      error: 'O tamanho da requisição excede o limite permitido',
+    });
   }
 
   console.error(error);
