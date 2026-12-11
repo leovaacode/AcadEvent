@@ -197,3 +197,54 @@ A implementação contempla:
 
 Informações internas e sensíveis não são retornadas
 nas respostas da API.
+
+## Autenticação e segurança
+
+O AcadEvent utiliza JWT para autenticação das requisições
+e bcrypt para proteção das senhas armazenadas no banco.
+
+O sistema implementa controle de acesso baseado em
+perfis (RBAC), com três níveis de acesso:
+
+- PARTICIPANT: participante.
+- ORGANIZER: organizador de eventos.
+- ADMIN: administrador do sistema.
+
+Os cadastros públicos recebem automaticamente o perfil
+PARTICIPANT. A alteração de permissões é restrita aos
+administradores.
+
+### Medidas de segurança
+
+- Hash de senhas com bcrypt.
+- Autenticação com tokens JWT.
+- Validação de dados com Zod.
+- Controle de acesso por perfil.
+- Proteção dos cabeçalhos HTTP com Helmet.
+- Configuração de CORS.
+- Limitação inicial de tentativas de autenticação.
+- Proteção de credenciais por variáveis de ambiente.
+
+### Criação do administrador
+
+Configure ADMIN_NAME, ADMIN_EMAIL e ADMIN_PASSWORD
+no arquivo .env e execute:
+
+npm run db:seed
+
+### Endpoints de autenticação e usuários
+
+| Método | Endpoint               | Descrição                 |
+| ------ | ---------------------- | ------------------------- |
+| POST   | /api/v1/auth/register  | Cadastro de participantes |
+| POST   | /api/v1/auth/login     | Autenticação              |
+| GET    | /api/v1/users/me       | Perfil autenticado        |
+| GET    | /api/v1/users          | Listagem administrativa   |
+| PATCH  | /api/v1/users/:id/role | Alteração de perfil       |
+
+As rotas protegidas exigem o envio do token JWT
+no cabeçalho Authorization, utilizando o esquema Bearer.
+
+Os testes de autenticação utilizam Vitest e Supertest,
+com repositories simulados para preservar os dados
+do ambiente real.
