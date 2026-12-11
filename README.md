@@ -363,3 +363,49 @@ das regras de negócio.
 
 O script cria registros reais de teste e não deve ser
 executado no banco de produção.
+
+## Registro de presença e certificados
+
+O AcadEvent permite registrar a presença dos participantes
+e emitir registros eletrônicos de certificados.
+
+### Funcionalidades
+
+- Registro e atualização de presença.
+- Emissão de registros de certificados.
+- Geração de código único de validação.
+- Consulta dos próprios certificados.
+- Validação pública de certificados.
+
+### Regras de negócio
+
+- Apenas administradores e organizadores responsáveis
+  podem registrar presença e emitir certificados.
+- A inscrição deve estar confirmada.
+- A presença somente pode ser registrada após o início
+  do evento.
+- A emissão somente pode ocorrer após o encerramento
+  do evento.
+- A presença deve estar confirmada.
+- Cada inscrição pode gerar apenas um certificado.
+- A presença não pode ser removida após a certificação.
+
+### Endpoints
+
+| Método | Endpoint                              | Descrição                   |
+| ------ | ------------------------------------- | --------------------------- |
+| PATCH  | /api/v1/registrations/:id/attendance  | Registrar presença          |
+| POST   | /api/v1/registrations/:id/certificate | Emitir certificado          |
+| GET    | /api/v1/certificates/me               | Consultar meus certificados |
+| GET    | /api/v1/certificates/validate/:code   | Validar certificado         |
+
+A validação pública permite verificar o registro de
+certificação utilizando um código único, sem necessidade
+de autenticação.
+
+O escopo atual contempla o registro eletrônico da emissão.
+A geração de certificados em PDF é considerada uma
+possibilidade de evolução futura.
+
+O módulo possui testes automatizados com Vitest e Supertest
+para verificar as permissões, validações e regras de negócio.
