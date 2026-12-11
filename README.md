@@ -466,3 +466,63 @@ antigos do Uploadcare é uma melhoria futura.
 Os testes automatizados utilizam mocks da integração
 externa para evitar consumo desnecessário do serviço
 de armazenamento.
+
+## Qualidade, testes e segurança
+
+O AcadEvent utiliza Vitest, Supertest e cobertura V8
+para verificar o comportamento da aplicação.
+
+### Resultados da revisão técnica
+
+- 99 testes automatizados aprovados.
+- 8 arquivos de testes.
+- 100% de aprovação dos testes.
+- 81,48% de cobertura de instruções.
+- 71,06% de cobertura de condições.
+- 76,76% de cobertura de funções.
+- 81,62% de cobertura de linhas.
+- 92,17% de cobertura de linhas na camada de services.
+- Nenhum erro de ESLint.
+- Formatação validada pelo Prettier.
+- Nenhuma vulnerabilidade conhecida identificada pelo npm audit.
+
+### Comandos de verificação
+
+| Comando                  | Finalidade                       |
+| ------------------------ | -------------------------------- |
+| npm test                 | Executar testes automatizados    |
+| npm run test:coverage    | Gerar relatório de cobertura     |
+| npm run test:concurrency | Verificar inscrições simultâneas |
+| npm run lint             | Analisar qualidade do código     |
+| npm run format:check     | Verificar formatação             |
+| npm run db:check         | Verificar conexão com PostgreSQL |
+| npm audit                | Auditar dependências             |
+| npm audit --omit=dev     | Auditar dependências de produção |
+
+### Atualização de segurança
+
+Durante o desenvolvimento, foram identificadas
+vulnerabilidades em dependências indiretas do Prisma 6.
+
+O projeto foi atualizado para Prisma 7.10.1,
+utilizando o adaptador @prisma/adapter-pg.
+
+Também foi configurado um override temporário para
+a dependência effect, utilizando a versão 3.22.1.
+
+Após a atualização, os testes automatizados continuaram
+passando e a contagem dos registros do banco foi preservada.
+
+A auditoria final não identificou vulnerabilidades
+conhecidas nas dependências do projeto.
+
+O override deverá ser reavaliado em futuras
+atualizações do Prisma.
+
+### Limitações dos testes
+
+Os testes automatizados utilizam mocks dos repositories
+e dos serviços externos.
+
+As verificações de integração real são realizadas
+separadamente, utilizando PostgreSQL e Uploadcare.
