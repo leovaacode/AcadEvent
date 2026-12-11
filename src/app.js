@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 
 import apiRoutes from './routes/v1/index.js';
+import docsRoutes from './routes/docs.routes.js';
 
 import { notFoundHandler } from './middlewares/not-found.middleware.js';
 
@@ -24,6 +25,8 @@ app.use(
 );
 
 app.use(express.json({ limit: '100kb' }));
+
+app.use('/docs', docsRoutes);
 
 app.use('/api/v1', apiRoutes);
 

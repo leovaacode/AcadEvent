@@ -1,0 +1,60 @@
+name: AcadEvent CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Tests and code quality
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    env:
+      NODE_ENV: test
+      JWT_SECRET: acadevent-exclusive-ci-testing-secret
+      JWT_EXPIRES_IN: 1h
+      BCRYPT_ROUNDS: '4'
+      DATABASE_URL: postgresql://test:test@localhost:5432/acadevent_test
+      DIRECT_URL: postgresql://test:test@localhost:5432/acadevent_test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
+      - name: Validate Prisma schema
+        run: npm run db:validate
+
+      - name: Check code formatting
+        run: npm run format:check
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run automated tests with coverage
+        run: npm run test:coverage
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
