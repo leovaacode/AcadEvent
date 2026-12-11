@@ -84,3 +84,11 @@ export async function runEventTransaction(operation) {
     }
   }
 }
+
+export function updateEventImage(id, imageUrl, db = prisma) {
+  return db.event.update({
+    where: { id },
+    data: { imageUrl },
+    include: eventInclude,
+  });
+}
