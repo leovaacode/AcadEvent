@@ -20,7 +20,8 @@
     "db:validate": "prisma validate",
     "db:format": "prisma format",
     "db:seed": "node prisma/seed.js",
-    "test:concurrency": "node scripts/check-concurrency.js"
+    "test:concurrency": "node scripts/check-concurrency.js",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [],
   "author": "",
@@ -42,6 +43,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
