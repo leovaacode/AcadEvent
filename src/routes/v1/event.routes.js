@@ -8,6 +8,11 @@ import {
   deleteEventController,
 } from '../../controllers/event.controller.js';
 
+import {
+  registerForEventController,
+  participantsController,
+} from '../../controllers/registration.controller.js';
+
 import { authenticate } from '../../middlewares/auth.middleware.js';
 import { authorize } from '../../middlewares/authorize.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
@@ -48,6 +53,21 @@ router.delete(
   authorize('ADMIN', 'ORGANIZER'),
   validate(eventIdSchema, 'params'),
   deleteEventController,
+);
+
+router.post(
+  '/:id/register',
+  authenticate,
+  validate(eventIdSchema, 'params'),
+  registerForEventController,
+);
+
+router.get(
+  '/:id/participants',
+  authenticate,
+  authorize('ADMIN', 'ORGANIZER'),
+  validate(eventIdSchema, 'params'),
+  participantsController,
 );
 
 export default router;
