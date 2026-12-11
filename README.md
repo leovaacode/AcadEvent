@@ -152,3 +152,48 @@ npm run db:studio
 
 As migrações são versionadas no repositório para garantir
 a consistência da estrutura do banco de dados.
+
+## Arquitetura em camadas
+
+O AcadEvent utiliza uma arquitetura monolítica em camadas,
+com separação de responsabilidades entre os componentes.
+
+- Routes: definição dos endpoints.
+- Controllers: recebimento das requisições e respostas HTTP.
+- Services: processamento e regras de negócio.
+- Repositories: acesso ao banco de dados.
+- Middlewares: validação, segurança e processamento intermediário.
+- Schemas: definição dos formatos de dados aceitos.
+- Errors: tratamento padronizado de erros.
+- Config: configurações e conexões externas.
+
+As camadas de persistência e os schemas específicos serão
+utilizados nos módulos funcionais do sistema.
+
+## Validação de dados
+
+A aplicação utiliza Zod para validar os dados recebidos
+nas requisições HTTP.
+
+O middleware de validação permite verificar o corpo da
+requisição, parâmetros de rota e parâmetros de consulta.
+
+Os dados inválidos recebem uma resposta HTTP 400 com
+a descrição dos respectivos problemas.
+
+## Tratamento de erros
+
+O sistema possui uma classe personalizada AppError e
+um middleware centralizado de tratamento de erros.
+
+A implementação contempla:
+
+- Erros de validação.
+- Rotas inexistentes.
+- Erros personalizados.
+- Conflitos e restrições do banco de dados.
+- JSON inválido.
+- Erros internos inesperados.
+
+Informações internas e sensíveis não são retornadas
+nas respostas da API.
