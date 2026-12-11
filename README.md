@@ -304,3 +304,62 @@ na capacidade do evento e nas inscrições confirmadas.
 O módulo possui testes automatizados utilizando Vitest
 e Supertest para verificar as operações, permissões,
 validações e regras de negócio.
+
+## Inscrições e controle de vagas
+
+O módulo de inscrições permite que usuários autenticados
+participem dos eventos acadêmicos disponíveis.
+
+### Funcionalidades
+
+- Inscrição em eventos.
+- Consulta das próprias inscrições.
+- Cancelamento de inscrições.
+- Reativação de inscrições canceladas.
+- Controle automático de vagas.
+- Prevenção de inscrições duplicadas.
+- Listagem de participantes por evento.
+
+### Regras de negócio
+
+- Apenas usuários autenticados podem realizar inscrições.
+- Um usuário não pode possuir inscrições duplicadas.
+- As inscrições são encerradas no início do evento.
+- O limite de vagas deve ser respeitado.
+- O cancelamento libera automaticamente uma vaga.
+- Inscrições canceladas podem ser reativadas.
+- Usuários podem cancelar apenas suas próprias inscrições.
+- A listagem de participantes é restrita ao organizador
+  responsável e aos administradores.
+
+### Controle de concorrência
+
+As operações de inscrição utilizam transações com nível
+de isolamento Serializable no PostgreSQL.
+
+A aplicação realiza novas tentativas em caso de conflitos
+transacionais, evitando que operações simultâneas
+ultrapassem a capacidade do evento.
+
+### Endpoints
+
+| Método | Endpoint                        | Descrição                   |
+| ------ | ------------------------------- | --------------------------- |
+| POST   | /api/v1/events/:id/register     | Realizar inscrição          |
+| GET    | /api/v1/registrations/me        | Consultar minhas inscrições |
+| DELETE | /api/v1/registrations/:id       | Cancelar inscrição          |
+| GET    | /api/v1/events/:id/participants | Listar participantes        |
+
+### Teste de concorrência
+
+Com a API em execução e um banco de desenvolvimento
+configurado, execute:
+
+npm run test:concurrency
+
+O script cria um evento com uma vaga e realiza duas
+inscrições simultâneas para verificar a consistência
+das regras de negócio.
+
+O script cria registros reais de teste e não deve ser
+executado no banco de produção.
