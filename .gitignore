@@ -25,3 +25,11 @@ Thumbs.db
 
 # Editor
 .vscode/
+
+/src/generated/prisma
+
+# Generated Swagger assets
+/public/docs/
+
+# Vercel
+.vercel/

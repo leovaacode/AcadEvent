@@ -55,4 +55,11 @@ describe('Documentação OpenAPI', () => {
       format: 'binary',
     });
   });
+
+  it('deve redirecionar a página inicial para o Swagger', async () => {
+    const response = await request(app).get('/');
+
+    expect(response.status).toBe(302);
+    expect(response.headers.location).toBe('/docs/');
+  });
 });
