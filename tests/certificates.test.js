@@ -18,6 +18,7 @@ vi.mock('../src/repositories/event.repository.js', () => ({
   deleteEvent: vi.fn(),
   countEventRegistrations: vi.fn(),
   runEventTransaction: vi.fn(),
+  updateEventImage: vi.fn(),
 }));
 
 vi.mock('../src/repositories/registration.repository.js', () => ({
