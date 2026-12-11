@@ -101,3 +101,54 @@ npm run format
 A aplicação separa a configuração do Express da
 inicialização do servidor, facilitando a realização
 de testes automatizados e a evolução do sistema.
+
+## Banco de dados
+
+O AcadEvent utiliza PostgreSQL, hospedado na plataforma Neon,
+com Prisma ORM para modelagem, migrações e acesso aos dados.
+
+### Entidades
+
+- User: usuários e perfis de acesso.
+- Event: eventos acadêmicos.
+- Registration: inscrições e registro de presença.
+- Certificate: registro e validação de certificados.
+
+### Relacionamentos
+
+- User e Event: 1:N.
+- User e Registration: 1:N.
+- Event e Registration: 1:N.
+- Registration e Certificate: 1:0..1.
+
+### Configuração
+
+Configure DATABASE_URL e DIRECT_URL no arquivo .env,
+utilizando as credenciais do banco de dados PostgreSQL.
+
+Para gerar o Prisma Client:
+
+```bash
+npm run db:generate
+```
+
+Para aplicar as migrações existentes:
+
+```bash
+npm run db:deploy
+```
+
+Para verificar a conexão com o banco:
+
+```bash
+npm run db:check
+```
+
+Para visualizar as tabelas:
+
+```bash
+npm run db:studio
+```
+
+As migrações são versionadas no repositório para garantir
+a consistência da estrutura do banco de dados.
