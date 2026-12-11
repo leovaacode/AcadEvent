@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  ORGANIZER
+  PARTICIPANT
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(PARTICIPANT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  organizedEvents Event[]
+  registrations   Registration[]
+
+  @@map("users")
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  location    String
+  startDate   DateTime
+  endDate     DateTime
+  capacity    Int
+  workload    Int
+  imageUrl    String?
+  organizerId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizer User @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+
+  registrations Registration[]
+
+  @@index([organizerId])
+  @@index([startDate])
+  @@map("events")
+}
+
+model Registration {
+  id        String             @id @default(uuid())
+  userId    String
+  eventId   String
+  status    RegistrationStatus @default(CONFIRMED)
+  attended  Boolean            @default(false)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  certificate Certificate?
+
+  @@unique([userId, eventId])
+  @@index([eventId, status])
+  @@map("registrations")
+}
+
+model Certificate {
+  id             String   @id @default(uuid())
+  registrationId String   @unique
+  code           String   @unique @default(uuid())
+  issuedAt       DateTime @default(now())
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+
+  @@map("certificates")
+}
