@@ -248,3 +248,59 @@ no cabeçalho Authorization, utilizando o esquema Bearer.
 Os testes de autenticação utilizam Vitest e Supertest,
 com repositories simulados para preservar os dados
 do ambiente real.
+
+## Gerenciamento de eventos acadêmicos
+
+O módulo de eventos permite cadastrar, consultar, atualizar
+e excluir eventos acadêmicos.
+
+A implementação utiliza arquitetura em camadas,
+Prisma ORM, validação com Zod e controle de acesso
+baseado em perfis.
+
+### Funcionalidades
+
+- Cadastro de eventos.
+- Listagem pública de eventos.
+- Consulta individual.
+- Atualização e exclusão.
+- Pesquisa por título.
+- Paginação dos resultados.
+- Filtros por situação temporal.
+- Cálculo automático de vagas disponíveis.
+
+### Regras de negócio
+
+- Apenas administradores e organizadores podem criar eventos.
+- Organizadores podem gerenciar somente seus próprios eventos.
+- Administradores podem gerenciar todos os eventos.
+- Novos eventos devem possuir datas futuras.
+- A data de término deve ser posterior à data de início.
+- A capacidade deve ser positiva.
+- A capacidade não pode ser reduzida abaixo do número de inscritos.
+- Eventos iniciados não podem ser atualizados.
+- Eventos com histórico de inscrições não podem ser excluídos.
+
+### Endpoints
+
+| Método | Endpoint           | Descrição        |
+| ------ | ------------------ | ---------------- |
+| POST   | /api/v1/events     | Criar evento     |
+| GET    | /api/v1/events     | Listar eventos   |
+| GET    | /api/v1/events/:id | Consultar evento |
+| PUT    | /api/v1/events/:id | Atualizar evento |
+| DELETE | /api/v1/events/:id | Excluir evento   |
+
+### Parâmetros de consulta
+
+- page: página atual.
+- limit: quantidade de registros por página.
+- search: pesquisa por título.
+- status: upcoming, ongoing ou finished.
+
+A quantidade de vagas disponíveis é calculada com base
+na capacidade do evento e nas inscrições confirmadas.
+
+O módulo possui testes automatizados utilizando Vitest
+e Supertest para verificar as operações, permissões,
+validações e regras de negócio.

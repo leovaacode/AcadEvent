@@ -43,6 +43,12 @@ export function errorHandler(error, req, res, next) {
         error: 'A operação viola um relacionamento existente',
       });
     }
+
+    if (error.code === 'P2034') {
+      return res.status(409).json({
+        error: 'Conflito de operações simultâneas. Tente novamente.',
+      });
+    }
   }
 
   console.error(error);
