@@ -123,3 +123,37 @@ export async function listEventParticipants(eventId, user) {
     participants,
   };
 }
+
+export async function updateAttendance(id, attended, user) {
+  return runEventTransaction(async (db) => {
+    const registration = await findRegistrationById(id, db);
+
+    if (!registration) {
+      throw new AppError('Inscrição não encontrada', 404);
+    }
+
+    const event = await findEventById(registration.eventId, db);
+
+    if (!event) {
+      throw new AppError('Evento não encontrado', 404);
+    }
+
+    if (user.role !== 'ADMIN' && event.organizerId !== user.id) {
+      throw new AppError('Você não possui permissão para registrar presença neste evento', 403);
+    }
+
+    if (registration.status !== 'CONFIRMED') {
+      throw new AppError('A inscrição precisa estar confirmada', 409);
+    }
+
+    if (event.startDate > new Date()) {
+      throw new AppError('Não é possível registrar presença antes do início do evento', 409);
+    }
+
+    if (registration.certificate && !attended) {
+      throw new AppError('Não é possível remover a presença após a emissão do certificado', 409);
+    }
+
+    return updateRegistration(id, { attended }, db);
+  });
+}
