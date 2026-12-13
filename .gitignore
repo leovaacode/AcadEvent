@@ -33,3 +33,7 @@ Thumbs.db
 
 # Vercel
 .vercel/
+# Swagger production assets
+!/public/
+!/public/docs/
+!/public/docs/**
