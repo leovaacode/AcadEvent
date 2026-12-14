@@ -14,6 +14,8 @@ import {
   getEventStatus,
 } from '@/utils/event.utils';
 
+import EventRegistration from './EventRegistration';
+
 export default function EventDetailsModal({ event, onClose }) {
   const dialogRef = useRef(null);
 
@@ -125,9 +127,12 @@ export default function EventDetailsModal({ event, onClose }) {
               {event.description}
             </p>
 
-            <div className="mt-8 rounded-xl bg-primary-soft p-4 text-sm text-forest">
-              A funcionalidade de inscrição será disponibilizada
-              após a integração da autenticação.
+            <div className="mt-8">
+              <EventRegistration
+                key={event.id}
+                event={event}
+                onClose={onClose}
+              />
             </div>
 
             <button

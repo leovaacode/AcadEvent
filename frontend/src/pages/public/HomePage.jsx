@@ -4,6 +4,8 @@ import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/events/HeroSection';
 import EventCatalog from '@/components/events/EventCatalog';
 
+import CertificateBanner from '@/components/events/CertificateBanner';
+
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
@@ -13,6 +15,8 @@ export default function HomePage() {
         <HeroSection />
 
         <EventCatalog />
+        <CertificateBanner />
+        
       </main>
 
       <Footer />

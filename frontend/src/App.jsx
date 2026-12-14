@@ -16,6 +16,15 @@ import RegisterPage from '@/pages/auth/RegisterPage';
 import DashboardPlaceholder from '@/pages/public/DashboardPlaceholder';
 import AccessDeniedPage from '@/pages/public/AccessDeniedPage';
 
+import DashboardLayout from '@/layouts/DashboardLayout';
+
+import ParticipantDashboard from '@/pages/participant/ParticipantDashboard';
+import RegistrationsPage from '@/pages/participant/RegistrationsPage';
+import CertificatesPage from '@/pages/participant/CertificatesPage';
+import ProfilePage from '@/pages/participant/ProfilePage';
+
+import CertificateValidationPage from '@/pages/public/CertificateValidationPage';
+
 export default function App() {
   return (
     <Routes>
@@ -27,14 +36,36 @@ export default function App() {
       </Route>
 
       <Route
+        path="/validar-certificado"
+        element={<CertificateValidationPage />}
+      />
+
+      <Route
         element={
           <ProtectedRoute allowedRoles={[ROLES.PARTICIPANT]} />
         }
       >
         <Route
           path="/participante"
-          element={<DashboardPlaceholder />}
-        />
+          element={<DashboardLayout />}
+        >
+          <Route index element={<ParticipantDashboard />} />
+
+          <Route
+            path="inscricoes"
+            element={<RegistrationsPage />}
+          />
+
+          <Route
+            path="certificados"
+            element={<CertificatesPage />}
+          />
+
+          <Route
+            path="perfil"
+            element={<ProfilePage />}
+          />
+        </Route>
       </Route>
 
       <Route

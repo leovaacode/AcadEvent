@@ -170,7 +170,13 @@ export default function EventCatalog() {
       )}
 
       <EventDetailsModal
-        event={selectedEvent}
+        event={
+          selectedEvent
+            ? events.find(
+                (event) => event.id === selectedEvent.id,
+              ) ?? selectedEvent
+            : null
+        }
         onClose={() => setSelectedEvent(null)}
       />
     </section>
