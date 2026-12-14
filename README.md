@@ -429,4 +429,4 @@ Projeto acadêmico desenvolvido para a disciplina de Desenvolvimento Web II.
 - Leonardo Viana
 - Rharume Neres
 - Emilly Tainá
-- Gioavana Cardoso
+- Giovana Cardoso
