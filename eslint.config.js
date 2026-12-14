@@ -11,6 +11,7 @@ export default [
       '.vercel/**',
       'public/docs/**',
       'src/generated/prisma/**',
+      'frontend/**',
     ],
   },
 
