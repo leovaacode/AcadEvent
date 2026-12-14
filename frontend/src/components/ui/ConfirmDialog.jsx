@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { AlertTriangle, LoaderCircle } from 'lucide-react';
+
+import {
+  AlertTriangle,
+  LoaderCircle,
+  CheckCircle,
+} from 'lucide-react';
 
 export default function ConfirmDialog({
   open,
@@ -7,10 +12,15 @@ export default function ConfirmDialog({
   description,
   confirmLabel = 'Confirmar',
   loading = false,
+  variant = 'danger',
   onConfirm,
   onClose,
 }) {
   const dialogRef = useRef(null);
+
+  const danger = variant === 'danger';
+
+  const Icon = danger ? AlertTriangle : CheckCircle;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -33,8 +43,14 @@ export default function ConfirmDialog({
       }}
       className="fixed inset-0 m-auto w-[calc(100%-32px)] max-w-md rounded-3xl bg-white p-7 shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
-        <AlertTriangle size={28} />
+      <div
+        className={`flex h-14 w-14 items-center justify-center rounded-2xl ${
+          danger
+            ? 'bg-red-50 text-red-600'
+            : 'bg-primary-soft text-primary'
+        }`}
+      >
+        <Icon size={28} />
       </div>
 
       <h2
@@ -62,10 +78,17 @@ export default function ConfirmDialog({
           type="button"
           disabled={loading}
           onClick={onConfirm}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60"
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white disabled:opacity-60 ${
+            danger
+              ? 'bg-red-600 hover:bg-red-700'
+              : 'bg-primary hover:bg-forest'
+          }`}
         >
           {loading && (
-            <LoaderCircle size={17} className="animate-spin" />
+            <LoaderCircle
+              size={17}
+              className="animate-spin"
+            />
           )}
 
           {loading ? 'Processando...' : confirmLabel}

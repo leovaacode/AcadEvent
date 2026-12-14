@@ -23,6 +23,15 @@ export default function DashboardHeader({ onMenuClick }) {
     (item) => item.to === location.pathname,
   );
 
+  const pageLabel =
+  location.pathname.endsWith('/participantes')
+    ? 'Gerenciar participantes'
+    : location.pathname.endsWith('/editar')
+      ? 'Editar evento'
+      : location.pathname.endsWith('/novo')
+        ? 'Criar evento'
+        : currentPage?.label ?? 'Visão geral';
+
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border bg-white/95 px-5 backdrop-blur-xl sm:px-8">
       <div className="flex items-center gap-3">
@@ -46,7 +55,7 @@ export default function DashboardHeader({ onMenuClick }) {
           />
 
           <span className="font-semibold text-foreground">
-            {currentPage?.label ?? 'Visão geral'}
+            {pageLabel}
           </span>
         </div>
       </div>
