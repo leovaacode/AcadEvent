@@ -1,5 +1,13 @@
 import prisma from '../config/database.js';
 
+const certificateSelect = {
+  select: {
+    id: true,
+    code: true,
+    issuedAt: true,
+  },
+};
+
 const registrationInclude = {
   event: {
     select: {
@@ -12,13 +20,7 @@ const registrationInclude = {
     },
   },
 
-  certificate: {
-    select: {
-      id: true,
-      code: true,
-      issuedAt: true,
-    },
-  },
+  certificate: certificateSelect,
 };
 
 export function findRegistrationByUserAndEvent(userId, eventId, db = prisma) {
@@ -57,7 +59,9 @@ export function updateRegistration(id, data, db = prisma) {
 export function findRegistrationsByUser(userId) {
   return prisma.registration.findMany({
     where: { userId },
+
     include: registrationInclude,
+
     orderBy: {
       createdAt: 'desc',
     },
@@ -68,7 +72,6 @@ export function findParticipantsByEvent(eventId) {
   return prisma.registration.findMany({
     where: {
       eventId,
-      status: 'CONFIRMED',
     },
 
     select: {
@@ -84,6 +87,8 @@ export function findParticipantsByEvent(eventId) {
           email: true,
         },
       },
+
+      certificate: certificateSelect,
     },
 
     orderBy: {

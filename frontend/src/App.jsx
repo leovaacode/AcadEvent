@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+
 import {
   Routes,
   Route,
@@ -6,198 +8,248 @@ import {
 
 import { ROLES } from '@/constants/roles';
 
-// Layouts
 import AuthLayout from '@/layouts/AuthLayout';
 import DashboardLayout from '@/layouts/DashboardLayout';
 
-// Route protection
 import ProtectedRoute from '@/routes/ProtectedRoute';
+import PageLoader from '@/components/shared/PageLoader';
 
 // Public pages
-import HomePage from '@/pages/public/HomePage';
-import AccessDeniedPage from '@/pages/public/AccessDeniedPage';
-import CertificateValidationPage from '@/pages/public/CertificateValidationPage';
+const HomePage = lazy(
+  () => import('@/pages/public/HomePage'),
+);
+
+const AccessDeniedPage = lazy(
+  () => import('@/pages/public/AccessDeniedPage'),
+);
+
+const CertificateValidationPage = lazy(
+  () => import('@/pages/public/CertificateValidationPage'),
+);
 
 // Authentication
-import LoginPage from '@/pages/auth/LoginPage';
-import RegisterPage from '@/pages/auth/RegisterPage';
+const LoginPage = lazy(
+  () => import('@/pages/auth/LoginPage'),
+);
+
+const RegisterPage = lazy(
+  () => import('@/pages/auth/RegisterPage'),
+);
 
 // Participant
-import ParticipantDashboard from '@/pages/participant/ParticipantDashboard';
-import RegistrationsPage from '@/pages/participant/RegistrationsPage';
-import CertificatesPage from '@/pages/participant/CertificatesPage';
-import ProfilePage from '@/pages/participant/ProfilePage';
+const ParticipantDashboard = lazy(
+  () => import('@/pages/participant/ParticipantDashboard'),
+);
+
+const RegistrationsPage = lazy(
+  () => import('@/pages/participant/RegistrationsPage'),
+);
+
+const CertificatesPage = lazy(
+  () => import('@/pages/participant/CertificatesPage'),
+);
+
+const ProfilePage = lazy(
+  () => import('@/pages/participant/ProfilePage'),
+);
 
 // Organizer
-import OrganizerDashboard from '@/pages/organizer/OrganizerDashboard';
-import OrganizerEventsPage from '@/pages/organizer/OrganizerEventsPage';
-import CreateEventPage from '@/pages/organizer/CreateEventPage';
-import EditEventPage from '@/pages/organizer/EditEventPage';
-import EventParticipantsPage from '@/pages/organizer/EventParticipantsPage';
+const OrganizerDashboard = lazy(
+  () => import('@/pages/organizer/OrganizerDashboard'),
+);
+
+const OrganizerEventsPage = lazy(
+  () => import('@/pages/organizer/OrganizerEventsPage'),
+);
+
+const CreateEventPage = lazy(
+  () => import('@/pages/organizer/CreateEventPage'),
+);
+
+const EditEventPage = lazy(
+  () => import('@/pages/organizer/EditEventPage'),
+);
+
+const EventParticipantsPage = lazy(
+  () => import('@/pages/organizer/EventParticipantsPage'),
+);
 
 // Administrator
-import AdminDashboard from '@/pages/admin/AdminDashboard';
-import AdminUsersPage from '@/pages/admin/AdminUsersPage';
-import AdminEventsPage from '@/pages/admin/AdminEventsPage';
+const AdminDashboard = lazy(
+  () => import('@/pages/admin/AdminDashboard'),
+);
+
+const AdminUsersPage = lazy(
+  () => import('@/pages/admin/AdminUsersPage'),
+);
+
+const AdminEventsPage = lazy(
+  () => import('@/pages/admin/AdminEventsPage'),
+);
 
 export default function App() {
   return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/" element={<HomePage />} />
-
-      <Route
-        path="/validar-certificado"
-        element={<CertificateValidationPage />}
-      />
-
-      <Route
-        path="/acesso-negado"
-        element={<AccessDeniedPage />}
-      />
-
-      {/* Authentication routes */}
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<LoginPage />} />
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Public routes */}
+        <Route path="/" element={<HomePage />} />
 
         <Route
-          path="/cadastro"
-          element={<RegisterPage />}
+          path="/validar-certificado"
+          element={<CertificateValidationPage />}
         />
-      </Route>
 
-      {/* Participant routes */}
-      <Route
-        element={
-          <ProtectedRoute
-            allowedRoles={[ROLES.PARTICIPANT]}
-          />
-        }
-      >
         <Route
-          path="/participante"
-          element={<DashboardLayout />}
-        >
+          path="/acesso-negado"
+          element={<AccessDeniedPage />}
+        />
+
+        {/* Authentication routes */}
+        <Route element={<AuthLayout />}>
           <Route
-            index
-            element={<ParticipantDashboard />}
+            path="/login"
+            element={<LoginPage />}
           />
 
           <Route
-            path="inscricoes"
-            element={<RegistrationsPage />}
-          />
-
-          <Route
-            path="certificados"
-            element={<CertificatesPage />}
-          />
-
-          <Route
-            path="perfil"
-            element={<ProfilePage />}
+            path="/cadastro"
+            element={<RegisterPage />}
           />
         </Route>
-      </Route>
 
-      {/* Organizer routes */}
-      <Route
-        element={
-          <ProtectedRoute
-            allowedRoles={[ROLES.ORGANIZER]}
-          />
-        }
-      >
+        {/* Participant routes */}
         <Route
-          path="/organizador"
-          element={<DashboardLayout />}
+          element={
+            <ProtectedRoute
+              allowedRoles={[ROLES.PARTICIPANT]}
+            />
+          }
         >
           <Route
-            index
-            element={<OrganizerDashboard />}
-          />
+            path="/participante"
+            element={<DashboardLayout />}
+          >
+            <Route
+              index
+              element={<ParticipantDashboard />}
+            />
 
-          <Route
-            path="eventos"
-            element={<OrganizerEventsPage />}
-          />
+            <Route
+              path="inscricoes"
+              element={<RegistrationsPage />}
+            />
 
-          <Route
-            path="eventos/novo"
-            element={<CreateEventPage />}
-          />
+            <Route
+              path="certificados"
+              element={<CertificatesPage />}
+            />
 
-          <Route
-            path="eventos/:eventId/editar"
-            element={<EditEventPage />}
-          />
-
-          <Route
-            path="eventos/:eventId/participantes"
-            element={<EventParticipantsPage />}
-          />
-
-          <Route
-            path="perfil"
-            element={<ProfilePage />}
-          />
+            <Route
+              path="perfil"
+              element={<ProfilePage />}
+            />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Administrator routes */}
-      <Route
-        element={
-          <ProtectedRoute
-            allowedRoles={[ROLES.ADMIN]}
-          />
-        }
-      >
+        {/* Organizer routes */}
         <Route
-          path="/admin"
-          element={<DashboardLayout />}
+          element={
+            <ProtectedRoute
+              allowedRoles={[ROLES.ORGANIZER]}
+            />
+          }
         >
           <Route
-            index
-            element={<AdminDashboard />}
-          />
+            path="/organizador"
+            element={<DashboardLayout />}
+          >
+            <Route
+              index
+              element={<OrganizerDashboard />}
+            />
 
-          <Route
-            path="usuarios"
-            element={<AdminUsersPage />}
-          />
+            <Route
+              path="eventos"
+              element={<OrganizerEventsPage />}
+            />
 
-          <Route
-            path="eventos"
-            element={<AdminEventsPage />}
-          />
+            <Route
+              path="eventos/novo"
+              element={<CreateEventPage />}
+            />
 
-          <Route
-            path="eventos/novo"
-            element={<CreateEventPage />}
-          />
+            <Route
+              path="eventos/:eventId/editar"
+              element={<EditEventPage />}
+            />
 
-          <Route
-            path="eventos/:eventId/editar"
-            element={<EditEventPage />}
-          />
+            <Route
+              path="eventos/:eventId/participantes"
+              element={<EventParticipantsPage />}
+            />
 
-          <Route
-            path="eventos/:eventId/participantes"
-            element={<EventParticipantsPage />}
-          />
-
-          <Route
-            path="perfil"
-            element={<ProfilePage />}
-          />
+            <Route
+              path="perfil"
+              element={<ProfilePage />}
+            />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Fallback route */}
-      <Route
-        path="*"
-        element={<Navigate to="/" replace />}
-      />
-    </Routes>
+        {/* Administrator routes */}
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={[ROLES.ADMIN]}
+            />
+          }
+        >
+          <Route
+            path="/admin"
+            element={<DashboardLayout />}
+          >
+            <Route
+              index
+              element={<AdminDashboard />}
+            />
+
+            <Route
+              path="usuarios"
+              element={<AdminUsersPage />}
+            />
+
+            <Route
+              path="eventos"
+              element={<AdminEventsPage />}
+            />
+
+            <Route
+              path="eventos/novo"
+              element={<CreateEventPage />}
+            />
+
+            <Route
+              path="eventos/:eventId/editar"
+              element={<EditEventPage />}
+            />
+
+            <Route
+              path="eventos/:eventId/participantes"
+              element={<EventParticipantsPage />}
+            />
+
+            <Route
+              path="perfil"
+              element={<ProfilePage />}
+            />
+          </Route>
+        </Route>
+
+        {/* Fallback route */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+      </Routes>
+    </Suspense>
   );
 }
