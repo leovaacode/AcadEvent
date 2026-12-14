@@ -105,9 +105,11 @@ function useParticipantMutation(mutationFn) {
         queryClient.invalidateQueries({
           queryKey: ['event-participants'],
         }),
+
         queryClient.invalidateQueries({
           queryKey: ['registrations'],
         }),
+
         queryClient.invalidateQueries({
           queryKey: ['certificates'],
         }),

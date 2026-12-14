@@ -47,7 +47,6 @@ export default function EventParticipantsPage() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('ALL');
   const [confirmation, setConfirmation] = useState(null);
-  const [issuedCertificates, setIssuedCertificates] = useState({});
 
   const [now, setNow] = useState(() => Date.now());
 
@@ -124,10 +123,7 @@ export default function EventParticipantsPage() {
       : '/organizador/eventos';
 
   function hasCertificate(participant) {
-    return Boolean(
-      participant.certificate ||
-      issuedCertificates[participant.id],
-    );
+    return Boolean(participant.certificate);
   }
 
   async function handleConfirm() {
@@ -147,30 +143,24 @@ export default function EventParticipantsPage() {
             ? 'Presença removida com sucesso.'
             : 'Presença registrada com sucesso.',
         );
-      } else {
-        const response =
-          await certificateMutation.mutateAsync(
-            participant.id,
-          );
-
-        setIssuedCertificates((previous) => ({
-          ...previous,
-          [participant.id]: response ?? true,
-        }));
-
-        toast.success('Certificado emitido com sucesso!');
-      }
-
-      setConfirmation(null);
-    } catch (error) {
-      toast.error(
-        getApiError(
-          error,
-          'Não foi possível concluir a operação.',
-        ),
+    } else {
+      await certificateMutation.mutateAsync(
+        participant.id,
       );
+
+      toast.success('Certificado emitido com sucesso!');
     }
+
+    setConfirmation(null);
+  } catch (error) {
+    toast.error(
+      getApiError(
+        error,
+        'Não foi possível concluir a operação.',
+      ),
+    );
   }
+}
 
   if (loading) {
     return (

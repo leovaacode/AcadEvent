@@ -114,12 +114,19 @@ export async function listEventParticipants(eventId, user) {
 
   const participants = await findParticipantsByEvent(eventId);
 
+  const confirmedRegistrations = participants.filter(
+    (participant) => participant.status === 'CONFIRMED',
+  ).length;
+
   return {
     eventId: event.id,
     eventTitle: event.title,
     capacity: event.capacity,
-    confirmedRegistrations: participants.length,
-    availableSpots: event.capacity - participants.length,
+
+    confirmedRegistrations,
+
+    availableSpots: Math.max(0, event.capacity - confirmedRegistrations),
+
     participants,
   };
 }
@@ -143,7 +150,7 @@ export async function updateAttendance(id, attended, user) {
     }
 
     if (registration.status !== 'CONFIRMED') {
-      throw new AppError('A inscrição precisa estar confirmada', 409);
+      throw new AppError('Não é possível registrar presença em uma inscrição cancelada', 409);
     }
 
     if (event.startDate > new Date()) {
