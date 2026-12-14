@@ -1,622 +1,119 @@
 # AcadEvent
 
-API RESTful para gerenciamento de eventos acadêmicos.
+Sistema web full-stack para gerenciamento de eventos acadêmicos, desenvolvido como projeto da disciplina de Desenvolvimento Web II.
 
-## Sobre o projeto
-
-O AcadEvent é um projeto desenvolvido para a disciplina de
-Desenvolvimento Web II, com o objetivo de centralizar e
-automatizar o gerenciamento de eventos acadêmicos.
-
-## Funcionalidades previstas
-
-- Cadastro e autenticação de usuários;
-- Gerenciamento de eventos acadêmicos;
-- Inscrição de participantes;
-- Controle de vagas;
-- Listagem de participantes;
-- Registro de presença;
-- Registro e validação de certificados;
-- Upload de imagens dos eventos.
-
-## Tecnologias previstas
-
-- Node.js
-- Express
-- PostgreSQL
-- Neon
-- Prisma ORM
-- Zod
-- JWT
-- bcrypt
-- Vitest
-- Supertest
-- Multer
-- Uploadcare
-- Swagger/OpenAPI
-- ESLint
-- Prettier
-- GitHub Actions
-- Vercel
-
-## Status do projeto
-
-Em desenvolvimento.
-
-## Execução local
-
-### Pré-requisitos
-
-- Node.js 24 LTS
-- NPM
-- Git
-
-### Instalação
-
-Clone o repositório e instale as dependências:
-
-```bash
-npm install
-```
-
-Crie um arquivo `.env` com base no arquivo `.env.example`.
-
-Inicie o servidor de desenvolvimento:
-
-```bash
-npm run dev
-```
-
-A API estará disponível em:
-
-http://localhost:3000/api/v1
-
-### Testes automatizados
-
-```bash
-npm test
-```
-
-Os testes são desenvolvidos utilizando Vitest e Supertest.
-
-### Qualidade de código
-
-O projeto utiliza ESLint para análise estática e Prettier
-para padronização da formatação.
-
-```bash
-npm run lint
-npm run format
-```
-
-## Endpoints disponíveis
-
-| Método | Endpoint       | Descrição                    |
-| ------ | -------------- | ---------------------------- |
-| GET    | /api/v1        | Informações da API           |
-| GET    | /api/v1/health | Verificação de funcionamento |
-
-## Arquitetura inicial
-
-A aplicação separa a configuração do Express da
-inicialização do servidor, facilitando a realização
-de testes automatizados e a evolução do sistema.
-
-## Banco de dados
-
-O AcadEvent utiliza PostgreSQL, hospedado na plataforma Neon,
-com Prisma ORM para modelagem, migrações e acesso aos dados.
-
-### Entidades
-
-- User: usuários e perfis de acesso.
-- Event: eventos acadêmicos.
-- Registration: inscrições e registro de presença.
-- Certificate: registro e validação de certificados.
-
-### Relacionamentos
-
-- User e Event: 1:N.
-- User e Registration: 1:N.
-- Event e Registration: 1:N.
-- Registration e Certificate: 1:0..1.
-
-### Configuração
-
-Configure DATABASE_URL e DIRECT_URL no arquivo .env,
-utilizando as credenciais do banco de dados PostgreSQL.
-
-Para gerar o Prisma Client:
-
-```bash
-npm run db:generate
-```
-
-Para aplicar as migrações existentes:
-
-```bash
-npm run db:deploy
-```
-
-Para verificar a conexão com o banco:
-
-```bash
-npm run db:check
-```
-
-Para visualizar as tabelas:
-
-```bash
-npm run db:studio
-```
-
-As migrações são versionadas no repositório para garantir
-a consistência da estrutura do banco de dados.
-
-## Arquitetura em camadas
-
-O AcadEvent utiliza uma arquitetura monolítica em camadas,
-com separação de responsabilidades entre os componentes.
-
-- Routes: definição dos endpoints.
-- Controllers: recebimento das requisições e respostas HTTP.
-- Services: processamento e regras de negócio.
-- Repositories: acesso ao banco de dados.
-- Middlewares: validação, segurança e processamento intermediário.
-- Schemas: definição dos formatos de dados aceitos.
-- Errors: tratamento padronizado de erros.
-- Config: configurações e conexões externas.
-
-As camadas de persistência e os schemas específicos serão
-utilizados nos módulos funcionais do sistema.
-
-## Validação de dados
-
-A aplicação utiliza Zod para validar os dados recebidos
-nas requisições HTTP.
-
-O middleware de validação permite verificar o corpo da
-requisição, parâmetros de rota e parâmetros de consulta.
-
-Os dados inválidos recebem uma resposta HTTP 400 com
-a descrição dos respectivos problemas.
-
-## Tratamento de erros
-
-O sistema possui uma classe personalizada AppError e
-um middleware centralizado de tratamento de erros.
-
-A implementação contempla:
-
-- Erros de validação.
-- Rotas inexistentes.
-- Erros personalizados.
-- Conflitos e restrições do banco de dados.
-- JSON inválido.
-- Erros internos inesperados.
-
-Informações internas e sensíveis não são retornadas
-nas respostas da API.
-
-## Autenticação e segurança
-
-O AcadEvent utiliza JWT para autenticação das requisições
-e bcrypt para proteção das senhas armazenadas no banco.
-
-O sistema implementa controle de acesso baseado em
-perfis (RBAC), com três níveis de acesso:
-
-- PARTICIPANT: participante.
-- ORGANIZER: organizador de eventos.
-- ADMIN: administrador do sistema.
-
-Os cadastros públicos recebem automaticamente o perfil
-PARTICIPANT. A alteração de permissões é restrita aos
-administradores.
-
-### Medidas de segurança
-
-- Hash de senhas com bcrypt.
-- Autenticação com tokens JWT.
-- Validação de dados com Zod.
-- Controle de acesso por perfil.
-- Proteção dos cabeçalhos HTTP com Helmet.
-- Configuração de CORS.
-- Limitação inicial de tentativas de autenticação.
-- Proteção de credenciais por variáveis de ambiente.
-
-### Criação do administrador
-
-Configure ADMIN_NAME, ADMIN_EMAIL e ADMIN_PASSWORD
-no arquivo .env e execute:
-
-npm run db:seed
-
-### Endpoints de autenticação e usuários
-
-| Método | Endpoint               | Descrição                 |
-| ------ | ---------------------- | ------------------------- |
-| POST   | /api/v1/auth/register  | Cadastro de participantes |
-| POST   | /api/v1/auth/login     | Autenticação              |
-| GET    | /api/v1/users/me       | Perfil autenticado        |
-| GET    | /api/v1/users          | Listagem administrativa   |
-| PATCH  | /api/v1/users/:id/role | Alteração de perfil       |
-
-As rotas protegidas exigem o envio do token JWT
-no cabeçalho Authorization, utilizando o esquema Bearer.
-
-Os testes de autenticação utilizam Vitest e Supertest,
-com repositories simulados para preservar os dados
-do ambiente real.
-
-## Gerenciamento de eventos acadêmicos
-
-O módulo de eventos permite cadastrar, consultar, atualizar
-e excluir eventos acadêmicos.
-
-A implementação utiliza arquitetura em camadas,
-Prisma ORM, validação com Zod e controle de acesso
-baseado em perfis.
-
-### Funcionalidades
-
-- Cadastro de eventos.
-- Listagem pública de eventos.
-- Consulta individual.
-- Atualização e exclusão.
-- Pesquisa por título.
-- Paginação dos resultados.
-- Filtros por situação temporal.
-- Cálculo automático de vagas disponíveis.
-
-### Regras de negócio
-
-- Apenas administradores e organizadores podem criar eventos.
-- Organizadores podem gerenciar somente seus próprios eventos.
-- Administradores podem gerenciar todos os eventos.
-- Novos eventos devem possuir datas futuras.
-- A data de término deve ser posterior à data de início.
-- A capacidade deve ser positiva.
-- A capacidade não pode ser reduzida abaixo do número de inscritos.
-- Eventos iniciados não podem ser atualizados.
-- Eventos com histórico de inscrições não podem ser excluídos.
-
-### Endpoints
-
-| Método | Endpoint           | Descrição        |
-| ------ | ------------------ | ---------------- |
-| POST   | /api/v1/events     | Criar evento     |
-| GET    | /api/v1/events     | Listar eventos   |
-| GET    | /api/v1/events/:id | Consultar evento |
-| PUT    | /api/v1/events/:id | Atualizar evento |
-| DELETE | /api/v1/events/:id | Excluir evento   |
-
-### Parâmetros de consulta
-
-- page: página atual.
-- limit: quantidade de registros por página.
-- search: pesquisa por título.
-- status: upcoming, ongoing ou finished.
-
-A quantidade de vagas disponíveis é calculada com base
-na capacidade do evento e nas inscrições confirmadas.
-
-O módulo possui testes automatizados utilizando Vitest
-e Supertest para verificar as operações, permissões,
-validações e regras de negócio.
-
-## Inscrições e controle de vagas
-
-O módulo de inscrições permite que usuários autenticados
-participem dos eventos acadêmicos disponíveis.
-
-### Funcionalidades
-
-- Inscrição em eventos.
-- Consulta das próprias inscrições.
-- Cancelamento de inscrições.
-- Reativação de inscrições canceladas.
-- Controle automático de vagas.
-- Prevenção de inscrições duplicadas.
-- Listagem de participantes por evento.
-
-### Regras de negócio
-
-- Apenas usuários autenticados podem realizar inscrições.
-- Um usuário não pode possuir inscrições duplicadas.
-- As inscrições são encerradas no início do evento.
-- O limite de vagas deve ser respeitado.
-- O cancelamento libera automaticamente uma vaga.
-- Inscrições canceladas podem ser reativadas.
-- Usuários podem cancelar apenas suas próprias inscrições.
-- A listagem de participantes é restrita ao organizador
-  responsável e aos administradores.
-
-### Controle de concorrência
-
-As operações de inscrição utilizam transações com nível
-de isolamento Serializable no PostgreSQL.
-
-A aplicação realiza novas tentativas em caso de conflitos
-transacionais, evitando que operações simultâneas
-ultrapassem a capacidade do evento.
-
-### Endpoints
-
-| Método | Endpoint                        | Descrição                   |
-| ------ | ------------------------------- | --------------------------- |
-| POST   | /api/v1/events/:id/register     | Realizar inscrição          |
-| GET    | /api/v1/registrations/me        | Consultar minhas inscrições |
-| DELETE | /api/v1/registrations/:id       | Cancelar inscrição          |
-| GET    | /api/v1/events/:id/participants | Listar participantes        |
-
-### Teste de concorrência
-
-Com a API em execução e um banco de desenvolvimento
-configurado, execute:
-
-npm run test:concurrency
-
-O script cria um evento com uma vaga e realiza duas
-inscrições simultâneas para verificar a consistência
-das regras de negócio.
-
-O script cria registros reais de teste e não deve ser
-executado no banco de produção.
-
-## Registro de presença e certificados
-
-O AcadEvent permite registrar a presença dos participantes
-e emitir registros eletrônicos de certificados.
-
-### Funcionalidades
-
-- Registro e atualização de presença.
-- Emissão de registros de certificados.
-- Geração de código único de validação.
-- Consulta dos próprios certificados.
-- Validação pública de certificados.
-
-### Regras de negócio
-
-- Apenas administradores e organizadores responsáveis
-  podem registrar presença e emitir certificados.
-- A inscrição deve estar confirmada.
-- A presença somente pode ser registrada após o início
-  do evento.
-- A emissão somente pode ocorrer após o encerramento
-  do evento.
-- A presença deve estar confirmada.
-- Cada inscrição pode gerar apenas um certificado.
-- A presença não pode ser removida após a certificação.
-
-### Endpoints
-
-| Método | Endpoint                              | Descrição                   |
-| ------ | ------------------------------------- | --------------------------- |
-| PATCH  | /api/v1/registrations/:id/attendance  | Registrar presença          |
-| POST   | /api/v1/registrations/:id/certificate | Emitir certificado          |
-| GET    | /api/v1/certificates/me               | Consultar meus certificados |
-| GET    | /api/v1/certificates/validate/:code   | Validar certificado         |
-
-A validação pública permite verificar o registro de
-certificação utilizando um código único, sem necessidade
-de autenticação.
-
-O escopo atual contempla o registro eletrônico da emissão.
-A geração de certificados em PDF é considerada uma
-possibilidade de evolução futura.
-
-O módulo possui testes automatizados com Vitest e Supertest
-para verificar as permissões, validações e regras de negócio.
-
-## Upload de arquivos
-
-O AcadEvent permite adicionar imagens de divulgação
-aos eventos acadêmicos.
-
-### Tecnologias utilizadas
-
-- Multer: recebimento de arquivos multipart/form-data.
-- File-type: identificação do formato binário.
-- Uploadcare: armazenamento externo de imagens.
-- Prisma ORM: persistência da URL no PostgreSQL.
-
-### Funcionalidades
-
-- Upload de imagens.
-- Substituição de imagens existentes.
-- Remoção da associação entre imagem e evento.
-- Validação de formato e tamanho.
-- Controle de permissões.
-
-### Restrições
-
-- Formatos aceitos: JPEG, PNG e WebP.
-- Tamanho máximo: 3 MB.
-- Apenas administradores e organizadores responsáveis
-  podem gerenciar imagens dos eventos.
-- As credenciais são armazenadas em variáveis de ambiente.
-
-### Configuração
-
-Configure as seguintes variáveis no arquivo .env:
-
-- UPLOADCARE_PUBLIC_KEY
-- UPLOADCARE_SECRET_KEY
-- UPLOADCARE_CDN_BASE
-
-### Endpoints
-
-| Método | Endpoint                 | Descrição                   |
-| ------ | ------------------------ | --------------------------- |
-| POST   | /api/v1/events/:id/image | Enviar ou substituir imagem |
-| DELETE | /api/v1/events/:id/image | Remover imagem do evento    |
-
-O upload deve utilizar multipart/form-data,
-com o arquivo enviado no campo image.
-
-Os arquivos são armazenados externamente, evitando
-a dependência de armazenamento local do servidor.
-
-A remoção e a substituição atualizam a associação
-no banco de dados. A exclusão física de arquivos
-antigos do Uploadcare é uma melhoria futura.
-
-Os testes automatizados utilizam mocks da integração
-externa para evitar consumo desnecessário do serviço
-de armazenamento.
-
-## Qualidade, testes e segurança
-
-O AcadEvent utiliza Vitest, Supertest e cobertura V8
-para verificar o comportamento da aplicação.
-
-### Resultados da revisão técnica
-
-- 99 testes automatizados aprovados.
-- 8 arquivos de testes.
-- 100% de aprovação dos testes.
-- 81,48% de cobertura de instruções.
-- 71,06% de cobertura de condições.
-- 76,76% de cobertura de funções.
-- 81,62% de cobertura de linhas.
-- 92,17% de cobertura de linhas na camada de services.
-- Nenhum erro de ESLint.
-- Formatação validada pelo Prettier.
-- Nenhuma vulnerabilidade conhecida identificada pelo npm audit.
-
-### Comandos de verificação
-
-| Comando                  | Finalidade                       |
-| ------------------------ | -------------------------------- |
-| npm test                 | Executar testes automatizados    |
-| npm run test:coverage    | Gerar relatório de cobertura     |
-| npm run test:concurrency | Verificar inscrições simultâneas |
-| npm run lint             | Analisar qualidade do código     |
-| npm run format:check     | Verificar formatação             |
-| npm run db:check         | Verificar conexão com PostgreSQL |
-| npm audit                | Auditar dependências             |
-| npm audit --omit=dev     | Auditar dependências de produção |
-
-### Atualização de segurança
-
-Durante o desenvolvimento, foram identificadas
-vulnerabilidades em dependências indiretas do Prisma 6.
-
-O projeto foi atualizado para Prisma 7.10.1,
-utilizando o adaptador @prisma/adapter-pg.
-
-Também foi configurado um override temporário para
-a dependência effect, utilizando a versão 3.22.1.
-
-Após a atualização, os testes automatizados continuaram
-passando e a contagem dos registros do banco foi preservada.
-
-A auditoria final não identificou vulnerabilidades
-conhecidas nas dependências do projeto.
-
-O override deverá ser reavaliado em futuras
-atualizações do Prisma.
-
-### Limitações dos testes
-
-Os testes automatizados utilizam mocks dos repositories
-e dos serviços externos.
-
-As verificações de integração real são realizadas
-separadamente, utilizando PostgreSQL e Uploadcare.
-
-# AcadEvent
-
-![CI](https://github.com/leovaacode/acadevent/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/leovaacode/AcadEvent/actions/workflows/ci.yml/badge.svg)](https://github.com/leovaacode/AcadEvent/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-24-339933)
-![Express](https://img.shields.io/badge/Express-5-000000)
+![React](https://img.shields.io/badge/React-Frontend-149ECA)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-336791)
 ![Prisma](https://img.shields.io/badge/Prisma-7.10.1-2D3748)
 
-API REST para gerenciamento de eventos acadêmicos, desenvolvida
-como projeto da disciplina de Web II.
+## Acesso à aplicação
 
-## Sobre o projeto
+| Recurso                 | Endereço                                             |
+| ----------------------- | ---------------------------------------------------- |
+| Aplicação web           | [AcadEvent](https://acadevent-frontend.vercel.app/)  |
+| API REST                | [API v1](https://acadeventweb2.vercel.app/api/v1)    |
+| Documentação interativa | [Swagger UI](https://acadeventweb2.vercel.app/docs/) |
+| Código-fonte            | [GitHub](https://github.com/leovaacode/AcadEvent)    |
 
-O AcadEvent centraliza o gerenciamento de eventos acadêmicos,
-permitindo que organizadores cadastrem eventos, controlem
-inscrições, registrem presenças e emitam registros eletrônicos
-de certificados.
+**Status:** aplicação publicada, com os três perfis de acesso implementados e fluxos principais validados manualmente em produção. O AcadEvent é um projeto acadêmico, não um sistema institucional oficial.
 
-O projeto aplica conceitos de desenvolvimento back-end,
-arquitetura em camadas, banco de dados relacional, autenticação,
-segurança, testes automatizados e integração contínua.
+## 1. Sobre o projeto
 
-## Funcionalidades
+O gerenciamento de eventos acadêmicos envolve divulgação, inscrições, controle de vagas, registro de presença e certificação. Quando essas atividades são realizadas de forma dispersa, torna-se mais difícil acompanhar as informações e preservar sua consistência.
 
-- Cadastro e autenticação de usuários.
-- Controle de acesso baseado em perfis (RBAC).
-- Gerenciamento de eventos acadêmicos.
-- Pesquisa, filtros e paginação.
-- Inscrições e cancelamentos.
-- Controle de vagas e concorrência.
-- Listagem de participantes.
-- Registro de presença.
-- Emissão e validação de certificados.
-- Upload de imagens de divulgação.
-- Documentação interativa com Swagger.
+O AcadEvent centraliza essas operações em uma aplicação web que reúne catálogo público, área do participante, painel do organizador e painel administrativo. O projeto aplica conceitos de desenvolvimento full-stack, arquitetura em camadas, persistência relacional, autenticação, autorização, validação, testes automatizados e integração contínua.
 
-## Tecnologias
+## 2. Funcionalidades
 
-| Tecnologia         | Finalidade                |
-| ------------------ | ------------------------- |
-| JavaScript         | Linguagem de programação  |
-| Node.js            | Ambiente de execução      |
-| Express            | Framework HTTP            |
-| PostgreSQL         | Banco de dados relacional |
-| Neon               | Hospedagem do banco       |
-| Prisma ORM         | Persistência e migrações  |
-| Zod                | Validação de dados        |
-| JWT                | Autenticação              |
-| bcrypt             | Proteção de senhas        |
-| Helmet             | Segurança HTTP            |
-| CORS               | Controle de origens       |
-| Express Rate Limit | Limitação de requisições  |
-| Multer             | Recebimento de arquivos   |
-| File-type          | Identificação de formatos |
-| Uploadcare         | Armazenamento de imagens  |
-| Vitest             | Testes automatizados      |
-| Supertest          | Testes de endpoints       |
-| ESLint             | Análise de código         |
-| Prettier           | Padronização de código    |
-| Swagger/OpenAPI    | Documentação da API       |
-| GitHub Actions     | Integração contínua       |
+| Perfil                       | Funcionalidades                                                                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitante                    | Catálogo público, pesquisa, filtros, detalhes de eventos, cadastro, login e validação pública de certificados.                                       |
+| Participante (`PARTICIPANT`) | Dashboard pessoal, inscrição e cancelamento, consulta das próprias inscrições e certificados, perfil.                                                |
+| Organizador (`ORGANIZER`)    | Dashboard, criação, edição e exclusão dos próprios eventos, upload de imagens, listagem e filtros de inscrições, presença e emissão de certificados. |
+| Administrador (`ADMIN`)      | Indicadores globais, distribuição de usuários por perfil, pesquisa e gerenciamento de permissões, gerenciamento de todos os eventos e participantes. |
 
-## Arquitetura
+O cadastro público cria exclusivamente participantes. A alteração de permissões é restrita aos administradores, que não podem alterar o próprio perfil.
 
-A aplicação utiliza uma arquitetura monolítica em camadas.
+## 3. Tecnologias
+
+| Camada                       | Tecnologias                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Front-end                    | React, Vite, Tailwind CSS, React Router, Axios, TanStack Query, React Hook Form, Zod, Lucide React, Motion e Sonner |
+| Back-end                     | JavaScript, Node.js 24, Express, Zod                                                                                |
+| Banco de dados               | PostgreSQL, Neon, Prisma ORM 7.10.1, @prisma/adapter-pg                                                             |
+| Autenticação e segurança     | JWT, bcrypt, Helmet, CORS, Express Rate Limit                                                                       |
+| Upload                       | Multer, File-type, Uploadcare                                                                                       |
+| Testes e qualidade           | Vitest, Supertest, cobertura V8, ESLint, Prettier                                                                   |
+| Documentação                 | Swagger UI, OpenAPI 3.0.3, Markdown                                                                                 |
+| Infraestrutura e colaboração | Vercel, Git, GitHub, GitHub Actions                                                                                 |
+
+## 4. Arquitetura do sistema
+
+O projeto mantém front-end e back-end no mesmo repositório, com dependências e processos de build separados. O back-end é uma aplicação monolítica em camadas, responsável pelas regras de negócio e pelo acesso aos dados.
 
 ```mermaid
 flowchart TD
-    A[Cliente / Swagger] --> B[Routes]
-    B --> C[Middlewares]
-    C --> D[Controllers]
-    D --> E[Services]
-    E --> F[Repositories]
-    F --> G[Prisma ORM]
-    G --> H[(PostgreSQL / Neon)]
-    E --> I[Uploadcare]
+    A[Navegador] --> B[React / Vite]
+    B -->|HTTPS / REST| C[Express / Routes]
+    S[Swagger UI] --> C
+    C --> D[Middlewares]
+    D --> E[Controllers]
+    E --> F[Services]
+    F --> G[Repositories]
+    G --> H[Prisma ORM]
+    H --> I[(PostgreSQL / Neon)]
+    F --> J[Uploadcare]
 ```
 
-### Responsabilidades
+| Camada       | Responsabilidade                                                    |
+| ------------ | ------------------------------------------------------------------- |
+| Routes       | Definição dos endpoints e associação aos middlewares e controllers. |
+| Controllers  | Recebimento de requisições e envio das respostas HTTP.              |
+| Services     | Regras de negócio, permissões e operações transacionais.            |
+| Repositories | Consultas e persistência por meio do Prisma.                        |
+| Middlewares  | Autenticação, autorização, validação e tratamento de erros.         |
+| Schemas      | Contratos de entrada validados com Zod.                             |
+| Config       | Configuração de serviços e conexões externas.                       |
+| Errors       | Erros de aplicação padronizados.                                    |
 
-- Routes: definição dos endpoints.
-- Middlewares: autenticação, autorização e validação.
-- Controllers: comunicação HTTP.
-- Services: regras de negócio.
-- Repositories: acesso aos dados.
-- Schemas: validação utilizando Zod.
-- Config: integração com serviços externos.
-- Errors: tratamento padronizado de erros.
+No front-end, páginas e layouts organizam a navegação; componentes reutilizáveis compõem a interface; services encapsulam as requisições HTTP; hooks coordenam consultas e mutações; o contexto de autenticação mantém a sessão; rotas protegidas controlam o acesso visual por perfil. A autorização efetiva permanece no servidor.
 
-## Modelagem do banco de dados
+### Estrutura de diretórios (resumida)
+
+```text
+AcadEvent/
+├── prisma/                 # Modelagem e migrações
+├── src/                    # Back-end
+│   ├── config/
+│   ├── controllers/
+│   ├── errors/
+│   ├── middlewares/
+│   ├── repositories/
+│   ├── routes/
+│   ├── schemas/
+│   └── services/
+├── tests/                  # Testes automatizados do back-end
+├── frontend/               # Aplicação React
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── constants/
+│   │   ├── contexts/
+│   │   ├── hooks/
+│   │   ├── layouts/
+│   │   ├── lib/
+│   │   ├── pages/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── utils/
+│   └── vercel.json
+├── .github/workflows/      # Integração contínua
+└── README.md
+```
+
+## 5. Modelagem do banco de dados
 
 ```mermaid
 erDiagram
@@ -624,127 +121,81 @@ erDiagram
     USER ||--o{ REGISTRATION : realiza
     EVENT ||--o{ REGISTRATION : recebe
     REGISTRATION ||--o| CERTIFICATE : gera
+    USER {
+        uuid id PK
+        string name
+        string email UK
+        string passwordHash
+        string role
+    }
+    EVENT {
+        uuid id PK
+        string title
+        string description
+        string location
+        datetime startDate
+        datetime endDate
+        int capacity
+        int workload
+        string imageUrl
+        uuid organizerId FK
+    }
+    REGISTRATION {
+        uuid id PK
+        uuid userId FK
+        uuid eventId FK
+        string status
+        boolean attended
+    }
+    CERTIFICATE {
+        uuid id PK
+        uuid registrationId FK,UK
+        uuid code UK
+        datetime issuedAt
+    }
 ```
 
-| Entidade     | Responsabilidade            |
-| ------------ | --------------------------- |
-| User         | Usuários e perfis de acesso |
-| Event        | Eventos acadêmicos          |
-| Registration | Inscrições e presença       |
-| Certificate  | Registro de certificados    |
+O diagrama apresenta os campos principais, omitindo alguns campos de auditoria para facilitar a leitura. O schema Prisma é a referência completa da modelagem.
 
-O banco possui restrições de unicidade e integridade
-referencial para preservar a consistência dos dados.
+| Entidade     | Responsabilidade                                                  |
+| ------------ | ----------------------------------------------------------------- |
+| User         | Usuários, credenciais protegidas e perfis de acesso.              |
+| Event        | Informações, capacidade, carga horária e responsável pelo evento. |
+| Registration | Associação entre usuário e evento, situação e presença.           |
+| Certificate  | Registro eletrônico da certificação e código único de validação.  |
 
-## Perfis de acesso
+A relação entre usuários e eventos frequentados é representada por Registration. A combinação de usuário e evento é única; cada inscrição pode gerar no máximo um certificado. As migrações são versionadas no repositório.
 
-| Perfil      | Responsabilidade                      |
-| ----------- | ------------------------------------- |
-| PARTICIPANT | Inscrever-se e consultar certificados |
-| ORGANIZER   | Gerenciar os próprios eventos         |
-| ADMIN       | Administração geral do sistema        |
+## 6. Documentação da API
 
-O cadastro público cria exclusivamente participantes.
-Somente administradores podem alterar perfis de acesso.
+Prefixo: `/api/v1`. A documentação interativa está disponível no [Swagger UI](https://acadeventweb2.vercel.app/docs/).
 
-## Instalação
+| Método | Rota relativa ao prefixo         | Finalidade                   | Acesso              |
+| ------ | -------------------------------- | ---------------------------- | ------------------- |
+| GET    | `/`                              | Informações da API           | Público             |
+| GET    | `/health`                        | Verificação de funcionamento | Público             |
+| POST   | `/auth/register`                 | Cadastro                     | Público             |
+| POST   | `/auth/login`                    | Login                        | Público             |
+| GET    | `/users/me`                      | Perfil autenticado           | Autenticado         |
+| GET    | `/users`                         | Listar usuários              | Admin               |
+| PATCH  | `/users/:id/role`                | Alterar perfil               | Admin               |
+| GET    | `/events`                        | Listar eventos               | Público             |
+| GET    | `/events/:id`                    | Detalhes do evento           | Público             |
+| POST   | `/events`                        | Criar evento                 | Organizador / Admin |
+| PUT    | `/events/:id`                    | Atualizar evento             | Responsável / Admin |
+| DELETE | `/events/:id`                    | Excluir evento               | Responsável / Admin |
+| POST   | `/events/:id/register`           | Inscrever-se                 | Participante        |
+| GET    | `/events/:id/participants`       | Listar inscrições do evento  | Responsável / Admin |
+| GET    | `/registrations/me`              | Minhas inscrições            | Usuário autorizado  |
+| DELETE | `/registrations/:id`             | Cancelar inscrição própria   | Titular autorizado  |
+| PATCH  | `/registrations/:id/attendance`  | Atualizar presença           | Responsável / Admin |
+| POST   | `/registrations/:id/certificate` | Emitir certificado           | Responsável / Admin |
+| GET    | `/certificates/me`               | Meus certificados            | Usuário autorizado  |
+| GET    | `/certificates/validate/:code`   | Validar certificado          | Público             |
+| POST   | `/events/:id/image`              | Enviar ou substituir imagem  | Responsável / Admin |
+| DELETE | `/events/:id/image`              | Remover associação da imagem | Responsável / Admin |
 
-### Pré-requisitos
-
-- Node.js 24.
-- NPM.
-- Git.
-- Banco PostgreSQL.
-- Conta no Uploadcare.
-
-### Clonar o repositório
-
-```bash
-git clone https://github.com/leovaacode/acadevent.git
-cd acadevent
-npm ci
-```
-
-### Configurar variáveis de ambiente
-
-Copie o arquivo .env.example para .env e configure
-as credenciais correspondentes.
-
-| Variável              | Finalidade                    |
-| --------------------- | ----------------------------- |
-| PORT                  | Porta da aplicação            |
-| NODE_ENV              | Ambiente de execução          |
-| DATABASE_URL          | Conexão da aplicação          |
-| DIRECT_URL            | Conexão direta para migrações |
-| JWT_SECRET            | Chave de assinatura JWT       |
-| JWT_EXPIRES_IN        | Validade do token             |
-| BCRYPT_ROUNDS         | Custo do hash                 |
-| CORS_ORIGIN           | Origens permitidas            |
-| ADMIN_NAME            | Nome do administrador         |
-| ADMIN_EMAIL           | E-mail do administrador       |
-| ADMIN_PASSWORD        | Senha do administrador        |
-| UPLOADCARE_PUBLIC_KEY | Chave pública do Uploadcare   |
-| UPLOADCARE_SECRET_KEY | Chave secreta do Uploadcare   |
-| UPLOADCARE_CDN_BASE   | Domínio CDN                   |
-
-Nunca publique o arquivo .env.
-
-### Preparar o banco de dados
-
-```bash
-npm run db:generate
-npm run db:deploy
-npm run db:seed
-npm run db:check
-```
-
-O projeto utiliza Prisma 7.10.1 com o adaptador
-@prisma/adapter-pg.
-
-### Executar a aplicação
-
-```bash
-npm run dev
-```
-
-API local: http://localhost:3000/api/v1
-
-Documentação: http://localhost:3000/docs/
-
-## Documentação da API
-
-A documentação interativa utiliza Swagger UI e OpenAPI 3.0.3.
-
-A especificação JSON está disponível em:
-
-http://localhost:3000/docs/openapi.json
-
-### Endpoints
-
-| Método | Endpoint                              | Finalidade           |
-| ------ | ------------------------------------- | -------------------- |
-| GET    | /api/v1                               | Informações da API   |
-| GET    | /api/v1/health                        | Status da API        |
-| POST   | /api/v1/auth/register                 | Cadastro             |
-| POST   | /api/v1/auth/login                    | Login                |
-| GET    | /api/v1/users/me                      | Meu perfil           |
-| GET    | /api/v1/users                         | Listar usuários      |
-| PATCH  | /api/v1/users/:id/role                | Alterar perfil       |
-| GET    | /api/v1/events                        | Listar eventos       |
-| POST   | /api/v1/events                        | Criar evento         |
-| GET    | /api/v1/events/:id                    | Consultar evento     |
-| PUT    | /api/v1/events/:id                    | Atualizar evento     |
-| DELETE | /api/v1/events/:id                    | Excluir evento       |
-| POST   | /api/v1/events/:id/register           | Realizar inscrição   |
-| GET    | /api/v1/events/:id/participants       | Listar participantes |
-| GET    | /api/v1/registrations/me              | Minhas inscrições    |
-| DELETE | /api/v1/registrations/:id             | Cancelar inscrição   |
-| PATCH  | /api/v1/registrations/:id/attendance  | Registrar presença   |
-| POST   | /api/v1/registrations/:id/certificate | Emitir certificado   |
-| GET    | /api/v1/certificates/me               | Meus certificados    |
-| GET    | /api/v1/certificates/validate/:code   | Validar certificado  |
-| POST   | /api/v1/events/:id/image              | Enviar imagem        |
-| DELETE | /api/v1/events/:id/image              | Remover imagem       |
+**Responsável** significa o organizador proprietário do evento. As permissões específicas são aplicadas pelas rotas e serviços do servidor.
 
 ### Autenticação
 
@@ -754,147 +205,228 @@ As rotas protegidas utilizam o cabeçalho:
 Authorization: Bearer TOKEN_JWT
 ```
 
-No Swagger, utilize o endpoint de login e informe
-o token retornado através do botão Authorize.
+No Swagger, execute o login e informe o token retornado no botão Authorize. Não compartilhe tokens reais.
 
-## Regras de negócio
+### Pesquisa e paginação de eventos
 
-- Organizadores gerenciam somente os próprios eventos.
-- Eventos devem possuir datas e capacidade válidas.
-- Inscrições duplicadas não são permitidas.
-- Inscrições são encerradas no início do evento.
-- O limite de vagas deve ser respeitado.
-- Cancelamentos liberam vagas automaticamente.
-- Inscrições canceladas podem ser reativadas.
+- `page`: página atual.
+- `limit`: registros por página.
+- `search`: pesquisa por título.
+- `status`: `upcoming`, `ongoing` ou `finished`.
+
+### Contrato da listagem de participantes
+
+A revisão do back-end inclui inscrições confirmadas e canceladas, com `status`, `attended`, `createdAt`, `user` e `certificate`. O certificado é `null` quando inexistente; quando emitido, contém `id`, `code` e `issuedAt`. Apenas inscrições confirmadas ocupam vagas. A sincronização da especificação Swagger com esse contrato revisado permanece a conferir.
+
+## 7. Regras de negócio
+
+### Eventos e inscrições
+
+- Organizadores gerenciam somente seus eventos; administradores possuem acesso global.
+- Novos eventos devem possuir datas futuras, término posterior ao início e capacidade positiva.
+- Eventos iniciados não podem ser atualizados.
+- A capacidade não pode ser reduzida abaixo do número de inscrições confirmadas.
 - Eventos com histórico de inscrições não podem ser excluídos.
-- A emissão de certificados exige presença confirmada
-  e evento encerrado.
-- Cada inscrição pode gerar apenas um certificado.
+- Não são permitidas inscrições duplicadas nem inscrições após o início do evento.
+- Cancelamentos liberam vagas; inscrições canceladas podem ser reativadas enquanto elegíveis.
+- O cancelamento é restrito ao titular e não pode ocorrer após o início do evento ou com presença/certificação registrada.
 
-### Controle de concorrência
+### Concorrência
 
-As operações críticas utilizam transações Serializable
-no PostgreSQL, com novas tentativas em caso de conflitos.
+As operações críticas de inscrição utilizam transações Serializable no PostgreSQL, com novas tentativas em caso de conflitos transacionais. Essa estratégia busca preservar o limite de vagas mesmo diante de requisições simultâneas.
 
-Essa abordagem preserva a consistência durante
-inscrições simultâneas.
+### Presença e certificação
+
+- A inscrição deve estar confirmada para registrar presença.
+- A presença somente pode ser registrada após o início do evento.
+- A emissão exige evento encerrado e presença confirmada.
+- Cada inscrição gera no máximo um certificado.
+- A presença não pode ser removida após a certificação.
+- A validação pública utiliza um código único, sem necessidade de autenticação.
+
+O escopo implementado é o registro eletrônico da certificação. A geração de certificados em PDF não faz parte da versão atual.
 
 ### Upload de imagens
 
-As imagens são recebidas pelo Multer, verificadas
-pelo conteúdo binário e armazenadas no Uploadcare.
+As imagens são recebidas por Multer via `multipart/form-data`, no campo `image`. O conteúdo binário é verificado com File-type. São aceitos JPEG, PNG e WebP de até 3 MiB. O Uploadcare armazena os arquivos e o PostgreSQL mantém a URL associada ao evento. A substituição e remoção alteram a associação; a exclusão física automática de arquivos antigos é uma melhoria futura.
 
-Formatos permitidos: JPEG, PNG e WebP.
+## 8. Instalação e execução local
 
-Tamanho máximo: 3 MB.
+### Pré-requisitos
 
-## Testes automatizados
+- Node.js 24, npm e Git.
+- Banco PostgreSQL de desenvolvimento (local ou Neon).
+- Conta Uploadcare para testar uploads reais.
+
+```bash
+git clone https://github.com/leovaacode/AcadEvent.git
+cd AcadEvent
+npm ci
+```
+
+Crie `.env` na raiz a partir de `.env.example` e preencha as credenciais do ambiente de desenvolvimento.
+
+```bash
+npm run db:generate
+npm run db:deploy
+npm run db:seed
+npm run db:check
+npm run dev
+```
+
+A API local fica em `http://localhost:3000/api/v1` e o Swagger em `http://localhost:3000/docs/`, considerando a porta padrão.
+
+Em outro terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+A interface local utiliza `http://localhost:5173`. Durante o desenvolvimento do projeto, o proxy do Vite foi configurado para a API publicada. Para testar alterações no back-end local sem utilizar dados de produção, ajuste o `target` do proxy `/api` em `frontend/vite.config.js` para `http://localhost:3000`. Mantenha o caminho relativo `/api/v1` no cliente e reinicie o Vite após alterar a configuração.
+
+### Variáveis de ambiente do back-end
+
+| Variável                | Finalidade                          |
+| ----------------------- | ----------------------------------- |
+| `PORT`                  | Porta HTTP local                    |
+| `NODE_ENV`              | Ambiente de execução                |
+| `DATABASE_URL`          | Conexão da aplicação com PostgreSQL |
+| `DIRECT_URL`            | Conexão direta para migrações       |
+| `JWT_SECRET`            | Segredo de assinatura dos tokens    |
+| `JWT_EXPIRES_IN`        | Validade dos tokens                 |
+| `BCRYPT_ROUNDS`         | Custo do hash de senha              |
+| `CORS_ORIGIN`           | Origens permitidas                  |
+| `ADMIN_NAME`            | Nome do administrador inicial       |
+| `ADMIN_EMAIL`           | E-mail do administrador inicial     |
+| `ADMIN_PASSWORD`        | Senha do administrador inicial      |
+| `UPLOADCARE_PUBLIC_KEY` | Chave pública do Uploadcare         |
+| `UPLOADCARE_SECRET_KEY` | Chave secreta do Uploadcare         |
+| `UPLOADCARE_CDN_BASE`   | Domínio CDN do armazenamento        |
+
+O front-end aceita `VITE_API_URL` como configuração opcional. No deploy atual, utiliza o caminho relativo `/api/v1` e rewrites da Vercel. Variáveis `VITE_*` são públicas no bundle: nunca coloque senhas, tokens secretos ou credenciais de banco nelas.
+
+Nunca versione `.env`, credenciais ou tokens. Utilize um banco isolado para desenvolvimento, migrações de teste e seed.
+
+## 9. Testes e qualidade
+
+### Última execução local registrada
+
+| Indicador                                          |                                 Resultado |
+| -------------------------------------------------- | ----------------------------------------: |
+| Testes automatizados do back-end                   |                         105/105 aprovados |
+| Arquivos de testes                                 |                                       9/9 |
+| ESLint do back-end                                 |                                  Aprovado |
+| Prettier do back-end                               |                                  Aprovado |
+| Build e ESLint do front-end                        |                                 Aprovados |
+| Checklist manual dos fluxos principais em produção | 20 verificações reportadas como aprovadas |
+
+Os testes utilizam Vitest e Supertest, com mocks de repositories e integrações externas. Os testes automatizados não equivalem a testes completos com serviços reais. O ciclo completo de emissão e validação de certificado em produção ainda necessita de evidência específica.
+
+### Cobertura histórica
+
+Na revisão anterior, antes da ampliação da suíte, foram registrados 81,48% de cobertura de instruções, 71,06% de condições, 76,76% de funções, 81,62% de linhas e 92,17% de linhas na camada de services. Esses números são históricos; não representam uma nova medição da suíte de 105 testes.
+
+### Comandos do back-end
 
 ```bash
 npm test
 npm run test:coverage
+npm run lint
+npm run format:check
+npm audit --omit=dev
 ```
 
-Os testes utilizam Vitest e Supertest, com mocks dos
-repositories e das integrações externas.
-
-### Resultados da revisão técnica
-
-Na revisão anterior à inclusão do Swagger, foram obtidos:
-
-- 99 testes automatizados aprovados.
-- 81,62% de cobertura global de linhas.
-- 92,17% de cobertura de linhas nos services.
-- Nenhum erro de ESLint.
-- Nenhuma vulnerabilidade conhecida identificada pelo npm audit.
+Outros comandos disponíveis: `npm start`, `npm run dev`, `npm run format`, `npm run db:generate`, `npm run db:deploy`, `npm run db:studio`, `npm run db:seed` e `npm run db:check`.
 
 ### Teste de concorrência
 
-Com a API em execução e um banco de desenvolvimento:
+Com a API em execução e um banco de desenvolvimento isolado:
 
 ```bash
 npm run test:concurrency
 ```
 
-O script cria um evento com uma vaga e realiza duas
-inscrições simultâneas.
+O script cria um evento de uma vaga e realiza duas inscrições simultâneas. Não execute esse teste contra o banco de produção.
 
-Não execute esse script no banco de produção.
+### Comandos do front-end
 
-## Segurança
+```bash
+cd frontend
+npm run lint
+npm run build
+npm audit --omit=dev
+```
 
-- Proteção de senhas com bcrypt.
-- Autenticação JWT.
-- Controle de acesso por perfis.
-- Validação de dados com Zod.
-- Cabeçalhos de segurança com Helmet.
-- Limitação de tentativas de autenticação.
-- Credenciais protegidas por variáveis de ambiente.
-- Validação de arquivos.
-- Respostas de erro padronizadas.
-- Auditoria de dependências.
+## 10. Segurança
 
-O Prisma foi atualizado para a versão 7.10.1 durante
-a revisão de segurança.
+O sistema utiliza hash bcrypt, autenticação JWT, RBAC, verificação de propriedade de recursos, validação Zod, cabeçalhos Helmet, CORS, limitação de tentativas de autenticação e validação binária de arquivos. O tratamento centralizado de erros utiliza AppError, evitando expor detalhes internos em respostas HTTP.
 
-Um override temporário mantém a dependência effect
-na versão 3.22.1, devendo ser reavaliado em futuras
-atualizações.
+Durante o desenvolvimento, vulnerabilidades em dependências indiretas motivaram a atualização para Prisma 7.10.1 e o adaptador @prisma/adapter-pg. O README anterior registrava um override temporário de `effect` para 3.22.1, cuja necessidade deve ser reavaliada em futuras atualizações. Uma auditoria anterior não identificou vulnerabilidades conhecidas; a auditoria final após as alterações recentes precisa ser confirmada.
 
-## Integração contínua
+## 11. Otimização do front-end
 
-O GitHub Actions executa automaticamente:
+Foram aplicados lazy loading com React.lazy e Suspense, divisão de código por página e seleção do subconjunto latino das fontes Inter e Manrope.
 
-- Instalação reproduzível com npm ci.
-- Geração e validação do Prisma Client.
-- Verificação de formatação.
-- Análise com ESLint.
-- Testes automatizados e cobertura.
-- Auditoria de segurança.
+| Arquivo                     |     Antes |    Depois | Redução |
+| --------------------------- | --------: | --------: | ------: |
+| JavaScript principal        | 720,37 kB | 401,47 kB |   44,3% |
+| JavaScript principal (gzip) | 223,57 kB | 128,13 kB |   42,7% |
+| CSS                         |  74,89 kB |  40,55 kB |   45,9% |
+| CSS (gzip)                  |  23,66 kB |   7,87 kB |   66,7% |
 
-O workflow é executado em pushes e Pull Requests
-direcionados à branch main.
+Os valores foram obtidos dos builds locais do Vite. A redução do arquivo principal não equivale à redução do tráfego total de todas as páginas, pois parte do código passou a ser carregada sob demanda. O build otimizado deixou de apresentar o alerta de chunks acima de 500 kB.
 
-## Comandos disponíveis
+## 12. Infraestrutura e deploy
 
-| Comando                  | Finalidade            |
-| ------------------------ | --------------------- |
-| npm start                | Iniciar servidor      |
-| npm run dev              | Desenvolvimento       |
-| npm test                 | Executar testes       |
-| npm run test:coverage    | Cobertura             |
-| npm run test:concurrency | Teste de concorrência |
-| npm run lint             | Analisar código       |
-| npm run format           | Formatar código       |
-| npm run format:check     | Verificar formatação  |
-| npm run db:generate      | Gerar Prisma Client   |
-| npm run db:deploy        | Aplicar migrações     |
-| npm run db:studio        | Visualizar banco      |
-| npm run db:seed          | Criar administrador   |
-| npm run db:check         | Verificar conexão     |
+```mermaid
+flowchart LR
+    U[Usuário] --> FE[Vercel / Front-end React]
+    FE -->|Rewrites / API| BE[Vercel / Back-end Express]
+    BE --> DB[(Neon / PostgreSQL)]
+    BE --> UC[Uploadcare]
+    GH[GitHub / main] -.-> FE
+    GH -.-> BE
+```
 
-## Limitações e melhorias futuras
+| Projeto   | Diretório  | Endereço                               |
+| --------- | ---------- | -------------------------------------- |
+| Front-end | `frontend` | https://acadevent-frontend.vercel.app/ |
+| Back-end  | raiz       | https://acadeventweb2.vercel.app/      |
 
-- Geração de certificados em PDF.
-- Exclusão automática de imagens antigas no Uploadcare.
-- Ampliação dos testes de integração com serviços reais.
+O front-end utiliza `npm ci`, `npm run build` e saída `dist`. O arquivo `frontend/vercel.json` encaminha `/api/:path*` ao back-end e permite o acesso direto às rotas da SPA. As credenciais do banco, JWT e Uploadcare permanecem na configuração do back-end.
+
+## 13. Integração contínua e relato de implementação
+
+O desenvolvimento foi organizado com Git, branches temáticas, Conventional Commits e Pull Requests. O GitHub Actions automatiza verificações do back-end, incluindo instalação reproduzível, Prisma, formatação, ESLint, testes, cobertura e auditoria, e verificações do front-end, incluindo lint, build e auditoria.
+
+A implementação evoluiu incrementalmente:
+
+1. Estrutura inicial da API, arquitetura em camadas e modelagem relacional.
+2. Autenticação, autorização, CRUD de eventos e regras de inscrições.
+3. Controle de presença, certificados e integração com Uploadcare.
+4. Testes, documentação OpenAPI, segurança, integração contínua e publicação da API.
+5. Interface React, catálogo público e autenticação integrada.
+6. Painéis de participante, organizador e administrador.
+7. Revisão da persistência de certificados, otimização do bundle e publicação do front-end.
+8. Validação manual dos principais fluxos em produção e consolidação da documentação.
+
+O histórico de commits e [Pull Requests](https://github.com/leovaacode/AcadEvent/pulls?q=is%3Apr) documenta a evolução do projeto. A atribuição individual de contribuições deve corresponder aos registros reais de autoria e revisão; não foram atribuídas tarefas específicas sem confirmação.
+
+## 14. Limitações e melhorias futuras
+
+- Geração e download de certificados em PDF.
+- Exclusão física automática de imagens antigas no Uploadcare.
+- Ampliação dos testes de integração com PostgreSQL, Uploadcare e front-end.
 - Armazenamento compartilhado dos limites de requisições.
-- Evolução para uma interface front-end dedicada.
+- Conferência da atualização do Swagger, auditoria final e evidência do ciclo completo de certificação em produção.
 
-## Deploy
+## 15. Equipe
 
-A publicação da aplicação será realizada na Vercel.
+Projeto acadêmico desenvolvido para a disciplina de Desenvolvimento Web II.
 
-O endereço público será informado após a conclusão
-da configuração de produção.
-
-## Desenvolvimento
-
-O projeto utiliza Git, GitHub, Conventional Commits
-e Pull Requests para organização do desenvolvimento.
-
-## Equipe
-
-Projeto acadêmico desenvolvido para a disciplina de Web II.
-
-Leonardo Viana, Rharume Neres, Emilly Tainá e Gioavana Cardoso
+- Leonardo Viana
+- Rharume Neres
+- Emilly Tainá
+- Gioavana Cardoso
